@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: Please cite the accompanying preprint when using this work.
+type: software
+title: Alternating forms on prescribed partial spreads and the twelve-deletion threshold for distance-three stabilizers
+version: 1.0.1
+authors:
+- family-names: Sanchez
+  given-names: Bryan
+  orcid: https://orcid.org/0009-0000-6080-5407
+license:
+- MIT
+- CC-BY-4.0
+keywords:
+- stabilizer codes
+- partial spreads
+- alternating forms
+- rank-metric codes
+- additive bases
+preferred-citation:
+  type: unpublished
+  title: Alternating forms on prescribed partial spreads and the twelve-deletion threshold for distance-three stabilizers
+  authors:
+  - family-names: Sanchez
+    given-names: Bryan
+    orcid: https://orcid.org/0009-0000-6080-5407
+  year: 2026
+  doi: 10.5281/zenodo.25243542
+  license: CC-BY-4.0
+  version: 1.0.1
+date-released: '2026-12-15'
+repository-code: https://github.com/Brsanch/partial-spread-stabilizers
+url: https://github.com/Brsanch/partial-spread-stabilizers/releases/tag/v1.0.1

@@ -1,0 +1,839 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.12in,top=1.02in,bottom=1.02in,headheight=15pt,headsep=14pt]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath,microtype}
+\usepackage{array,booktabs,xcolor,fancyhdr,titlesec,enumitem,xurl}
+\definecolor{ink}{HTML}{123747}
+\definecolor{accent}{HTML}{02655F}
+\usepackage[colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={Alternating forms on prescribed partial spreads and the twelve-deletion threshold for distance-three stabilizers},pdfauthor={Bryan Sanchez},
+ pdfsubject={Alternating forms, partial spreads and stabilizer redundancy},
+ pdfkeywords={stabilizer codes, partial spreads, alternating forms, rank-metric codes, additive bases}}
+\urlstyle{same}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\titleformat{\section}{\large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.3ex plus .5ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .4ex}{.75ex}
+\setlist{leftmargin=1.6em,topsep=4pt,itemsep=2pt,parsep=1pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Alternating forms on prescribed partial spreads}
+\fancyhead[R]{\small\color{ink}Bryan Sanchez}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Alternating forms on prescribed partial spreads\\[3pt]
+and the twelve-deletion threshold\\[3pt]for distance-three stabilizers\par}
+\medskip
+{\large Bryan Sanchez}\par
+\smallskip
+{\small 15 December 2026}
+\end{center}
+
+\begin{abstract}
+A partial spread separates single-site error syndromes, but its local alternating forms must also sum to zero. We study this second condition when the sites are prescribed. Let $t$ be even, $D>t$ and $s^{t/2}>2$. On the graphs of any $D$-dimensional linear code of maps from $\mathbb F_s^t$ to $\mathbb F_s^D$ with minimum rank $t$, every target in the original exterior span remains attainable after any twelve deletions, with a nonsingular bivector at every surviving site. Thirteen deletions can exclude zero. The boundary case $(s,t,D)=(3,2,3)$ uses an exact finite computation in Python. Of any fifteen surviving columns there, at least five can individually be removed while preserving all targets, and five is sharp. We classify vertical obstructions for $D<3t$ and determine when freely chosen vertical forms suffice at $D=2t$ for $t\ge4$. Separate constructions that choose the surviving sites give intervals of distance-three stabilizers over subfields. For ququarts, the minimum binary redundancy increases from ten at length 65 to eleven at length 66. We distinguish these prescribed-site results from previously attained lengths and bound redundancy also for degenerate stabilizers.
+\end{abstract}
+\noindent{\small\textit{Keywords.} Stabilizer codes, partial spreads, alternating forms, rank-metric codes, additive bases.}
+
+\section{What can be prescribed?}
+A quantum code correcting one error needs distinct syndromes for errors on different sites if it is pure. The associated subspaces then meet only at zero. Even when this packing problem is solved, one must choose local coordinates so that the checks commute. For instance, among 27 particular ternary sites in a five-dimensional syndrome space, \emph{every} set of fifteen can be made to commute. Some sets of fourteen cannot. The distinction disappears if one asks only for a code of a given length.
+
+There is a second distinction even at adjacent lengths. On 65 ququarts a stabilizer with ten independent binary checks can correct one error. At 66 sites one needs eleven checks. The optimal logical dimension there is $2^{121}$, which lies strictly between consecutive powers of four. Both the packing bound and a construction with an odd number of binary checks are needed to see this change.
+
+\subsection{The geometric problem}
+Let $F=\mathbb F_s$ with $s$ a prime power. Put $t=2m\ge2$, $q=s^m>2$, $U=F^t$, $W=F^D$ and $V=U\oplus W$, where $D>t$. A site is a $t$-dimensional subspace of $V$. A partial spread is a set of sites with pairwise zero intersection. The vertical sites lie in $W$. We use vector dimensions throughout.
+
+A bivector $A\in\Lambda^2 S$ is an alternating form on the dual of $S$. In a basis, $u\wedge v$ has matrix $uv^\top-vu^\top$, including in characteristic two. Its support is the image of the induced map $S^*\to S$. We require rank $t$ on a site. For a linear map $G$, the bivector $(\Lambda^2G)A$ has matrix $GAG^\top$.
+
+Consider a $D$-dimensional linear space $\mathcal C\subset\operatorname{Hom}_F(U,W)$ whose nonzero maps all have rank $t$. Evaluation at any fixed $e\ne0$ is injective, hence bijective. Index the maps by their value $x$ at $e$. Their graphs, in the lifted maximum rank distance construction \cite{ES}, have parametrizations
+\[
+ G_x(u)=(u,C_u x),\qquad C_e=I,\qquad
+ L=\sum_{x\in W}\Lambda^2(G_x U)\ \subseteq\ \Lambda^2 V .
+\]
+The map $u\mapsto C_u$ is linear. Evaluation at $u\ne0$ shows that $C_u$ is invertible. Conversely, any such linear pencil gives this construction. The graph sites form a partial spread and avoid $W$ off zero.
+
+\begin{theorem}[Prescribed sites]\label{th:main}
+For every $Z\subseteq W$ of size at most twelve and every $Y\in L$ there are nonsingular $A_x\in\Lambda^2 U$ on all remaining indices with
+\[
+ \sum_{x\notin Z}(\Lambda^2G_x)A_x=Y .
+\]
+The uniform bound is sharp even for $Y=0$. When $(s,t,D)=(3,2,3)$, for each twelve-element $Z$ there are at least five choices of one further deletion that still allow every $Y$. Five is best possible.
+\end{theorem}
+
+The target space here is the span \emph{before} deletion. In particular, if the vertical sites carry prescribed bivectors with sum $A$, the criterion for balancing them is just $A\in L$. The next theorem decides when this membership is automatic. Write $\delta=\operatorname{codim}_{\Lambda^2 W}(L\cap\Lambda^2 W)$.
+
+\begin{theorem}[Vertical obstruction]\label{th:vertical}
+The assertion that all such pencils have $\delta=0$ holds precisely in the dimensions
+\[
+ t<D<2t,\qquad\text{or}\qquad 2t\le D<3t\text{ with }D\text{ odd}.
+\]
+For $D<3t$, positive defect occurs precisely when $D=2h$ with $h\ge t$ and some $F$-linear coordinates $W=K^2$, $K=\mathbb F_{s^h}$ give
+\begin{equation}\label{eq:block}
+ C_u(x,y)=(a_u x,a_u y+n_u x),\qquad
+ n_u=\begin{cases}0&s>2,\\ c(a_u^2+a_u)&s=2,\end{cases}
+\end{equation}
+where $a:U\to K$ is linear and injective, $a_e=1$ and $c\in K$ is fixed. Then $\delta=h$ and $L\cap\Lambda^2W=\ker\Delta$, where $\Delta:\Lambda^2_F W\to K$ sends $x\wedge y$ to $\det_K(x,y)$.
+\end{theorem}
+
+At $D=2t$ in these coordinates, call an $F$-site a \emph{club} if it meets a $K$-line in dimension exactly $t-1$, following the weight terminology for linear sets \cite{LZ}. We distinguish the defining subspace from its projective point set.
+
+\begin{theorem}[Free vertical forms]\label{th:clubs}
+Suppose $D=2t$, $t\ge4$ and $\delta>0$. After any set of at most twelve graph deletions, a vertical partial spread fails to admit nonsingular forms balancing the whole configuration if and only if it contains exactly one club and every other member is a $K$-line. The largest failing vertical collection has $s^t-s^{t-1}+1$ members.
+\end{theorem}
+
+\subsection{Scope and earlier work}
+The trace-symplectic description of stabilizers is established \cite{KK}, as is the treatment of sites by subspace geometry in even order \cite{BMS}. In particular, McGuire \cite[Lemma~5.1 and Theorem~5.2]{McG} gives the alternating block sum, realization of full-rank blocks and a geometric characterization in the pure quantum MDS setting. At distance three the latter has ambient dimension twice the block dimension. Related work on extension and assembly treats the rank of a Gram matrix \cite{E,Lu}. Here both the subspaces available to cancel an alternating sum and the subspaces that may be deleted are specified in advance.
+
+For two-dimensional sites the problem is a weighted sum of vectors. At the ternary boundary, translating the set of coefficients reduces this to subset sums, where the permanent test of Alon, Linial and Meshulam \cite[Corollary~3.4]{ALM} applies. We identify exactly when all the relevant permanents vanish and use a lower-degree coefficient there. The full-rank character estimate for larger sites belongs to the theory of alternating forms schemes \cite{DG,BCIM}. We give a direct proof and estimate the restrictions to the given graph family.
+
+Length questions require separate comparisons. Bierbrauer and Edel \cite{BE} supply graph layers, lengthening, the even Hamming endpoints and lengths one below the odd endpoints in the notation of Section~\ref{sec:bounds}. Grassl's table \cite{G28} already gives $[[28,23,3]]_3$. Combining that example with lengthening attains the odd ternary endpoints. Other constructions for ternary lengths include \cite{L,CL}. We make no priority claim for these parameters. Scalar thinning uses puncture codes \cite{RA,KK} and support sizes also available from generalized Reed--Muller spectra \cite{SXS,SLNS}. We give elementary masks, a binary construction using more than one local form, and a separate short-check argument for the upper bounds.
+
+\section{Completing sums on surviving graphs}\label{sec:fourier}
+
+We first prove Theorem~\ref{th:main} outside the case of 27 ternary sites. The strategy is to bound the bias of one site and then count how many sites each nontrivial character detects. Here $H$ denotes a test form, not a bivector.
+
+\subsection{A character estimate}
+Choose each $A_x$ independently and uniformly among nonsingular bivectors. For a nonzero alternating test form $H$ on $U$ and a nontrivial additive character $\psi$ of $F$,
+\[
+ \left|\mathbb E\psi(H(A_x))\right|\le b^{-1},\qquad b=s^{t-1}-1.
+\]
+This ratio follows from the eigenvalues in the alternating forms scheme \cite[Proposition~8.2 and Theorem~8.3 in the preprint]{BCIM}. Here is a direct argument. Choose $u_1$ with $H(u_1,-)\ne0$ and a complement $T$. Write $A_x=u_1\wedge v+Y'$ with $Y'\in\Lambda^2 T$. For invertibility, $Y'$ must have rank $t-2$ and $v$ must be outside its image, as is seen by reducing $Y'$ to symplectic pairs. These conditions suffice. The image is a uniform hyperplane of $T$ by symmetry. Conditionally on $Y'$, averaging over $v$ gives zero unless that hyperplane is the kernel of $H(u_1,-)|_T$, in which case the magnitude is $1/(s-1)$. The probability is $(s-1)/b$.
+
+Let $r=\dim L$. Each functional on $L$ extends to an alternating form on $V$. Write $P(x)=G_x^*H\in\Lambda^2 U^*$ for the resulting function. Distinct functions correspond to distinct functionals. Composing with $\psi$ gives all characters by linearity and nondegeneracy of the character pairing. For a restriction function, which we also call a word, write $w$ for the number of nonzero values and $y$ for the number on $Z$. Fourier inversion bounds the absolute difference of $s^r\Pr(\text{sum}=Y)$ from one by
+\[
+ E=\sum_{P\ne0} b^{y-w}.
+\]
+It suffices to prove $E<1$. The remaining ternary boundary will use a different argument.
+
+The coordinates have degree at most two in $x$. A nonzero coordinate has weight at least $(s-2)s^{D-1}$ for $s>2$ and $2^{D-2}$ for $s=2$. The former follows by the polynomial zero bound. Indeed, for degree $d$ and degree $a$ in a chosen variable, its leading coefficient has degree at most $d-a$. Induction bounds the exceptional fibers by $(d-a)s^{D-2}$, and every other fiber has at most $a$ roots. For the latter reduce squares, fix all variables outside a highest-degree monomial and observe that its coefficient survives. We have $r\le\binom{D+t}{2}$, improved to $1+D+\binom D2$ for $t=2$ by counting constant, linear and vertical contributions.
+\subsection{Growth outside four small cases}
+
+It suffices to consider exactly twelve deletions. For fewer, fix arbitrary nonsingular forms on enough additional sites, subtract their contributions from $Y$, and apply the twelve-deletion assertion to the remaining target in $L$. Use $E<s^r b^{12-w_{\min}}$ with the preceding lower bound for $w_{\min}$.
+
+\begin{itemize}
+\item For $s\ge4,t=2$, $b^2\ge s$ and $2s^{D-1}-12>2(1+D+\binom D2)$ starting at $D=3$.
+\item For $s=3,t=2,D\ge5$, $3^{16}<2^{81-12}$ at $D=5$ and the exponent $1+D+\binom D2$ grows by a factor below two per step.
+\item For $s\ge3,t\ge4$, $b\ge s$ and $3^{D-1}-12>2D^2$ starting at $D=5$.
+\item For binary $t=4,D\ge7$, $7^4>2^{11}$ and $\frac{11}4(2^{D-2}-12)\ge\binom{D+4}2$. For binary $t\ge6,D\ge7$, $b>16$ and $4(2^{D-2}-12)>\binom{2D-1}2$.
+\end{itemize}
+
+In each comparison the polynomial grows by a factor below two after the indicated base case and the exponential term minus twelve at least doubles.
+
+\subsection{Ternary lines in slope dimension four}
+
+With $e,v$ a basis of $U$ and $T=C_v$, each scalar function is $B(x,Tx)$ plus an affine function, where $B$ is the vertical part of $H$. A nonzero affine word has weight at least 54. For a rank-one quadratic the linear part must vanish on the radical to have weight below 54, since otherwise each level is equally populated. Thus for each of at most $3^6$ choices of $B$ there are at most nine such affine shifts and each has weight at least 27. For rank at least two, diagonalize and fix all but two nonsingular coordinates. After completing squares the two-variable equation is a level of $X^2\pm Y^2$ up to scale. It has at most five solutions out of nine, giving weight at least 36. Therefore
+\[
+ E\le3^6\cdot9/2^{15}+3^{11}/2^{24}<0.211 .
+\]
+
+\subsection{Binary four-spaces in slope dimension six}
+
+Here $b=7$. For a word $P$ write $\Gamma(x,y)=P(x+y)+P(x)+P(y)+P(0)$, determined by $B$. Let $d$ be the dimension of the span of its values. All words of weight at least 29 contribute at most $2^{45}/7^{17}$. At smaller weights the projection of $P$ modulo that span is affine and has weight less than 32, so it vanishes. For a nonzero word this gives $d\ge1$. Sum the weights of the $2^d-1$ nonzero linear tests on this span. Each has nonzero polar and weight at least 16. Each nonzero value is counted $2^{d-1}$ times. Thus $w\ge32(1-2^{-d})$, forcing $d\le3$. Given $B$ the words with this polar and values in the span differ by affine maps to that span. The terms for $d=2,3$ contribute at most $2^{15+14}/7^{12}+2^{15+21}/7^{16}$.
+
+Suppose $d=1$ with output line generated by $\beta\in\Lambda^2U^*\setminus\{0\}$. For $v$ in the kernel of $\beta(e,-)$, the component on $e,v$ has zero polar. Thus $B(x,C_v y)=B(C_v x,y)$. Choose $v$ in this kernel outside $Fe$ such that the minimal polynomial of $T=C_v$ is not $X^2+X+1$. Indeed the kernel has dimension at least three. Otherwise take two independent directions modulo $Fe$, with operators $T,S$. Applying the quadratic identity to $T,S,T+S$ gives $TS+ST=I$, impossible over a splitting field where $T$ is diagonal and the left side has zero diagonal.
+
+The space of alternating $B$ balanced over this $T$ has dimension at most four. In rational canonical form the possible invariant-factor degrees are $6$, $2+4$ and $3+3$, since there is no linear factor and $2+2+2$ would force the excluded minimal polynomial. On a cyclic block $F[X]/(p)$ of degree $a$, balance gives $B(x,y)=f(xy)$ for a functional killing squares. The independent even monomials below degree $a$ bound its dimension by $\lfloor a/2\rfloor$, and it is zero on a field since every element is a square. An invariant factor of degree two or three with no linear factor is irreducible, so each such block is a field and contributes zero internally. A cross pairing is determined by pairing a generator of the larger block with the smaller block, costing at most the smaller degree. Skew symmetry fixes its reverse. The three bounds are therefore $3$, $0+2+2=4$ and $0+0+3=3$, respectively.
+
+For each of 63 possible $\beta$ there are at most 15 nonzero $B$. For fixed $\beta,B$ the word has at most 128 scalar affine shifts. For a binary quadratic of polar rank $2a>0$ on six variables the weights are $32$ or $32\pm 2^{5-a}$. Indeed a nonzero linear term on the radical gives weight 32, and otherwise translation completes the symplectic pairs, each with absolute bias $1/2$. Weights below 24 therefore occur only at weight 16 for rank two. These words are indicators of the four cosets of the fixed radical, by the two-variable normal form. At most one coset loses more than six points. Combining the estimates gives
+\[
+ E\le\frac{2^{45}}{7^{17}}+\frac{2^{29}}{7^{12}}+\frac{2^{36}}{7^{16}}
+ +945\left(\frac1{7^4}+\frac3{7^{10}}+\frac{128}{7^{12}}\right)<0.587 .
+\]
+
+\subsection{Binary four-spaces in slope dimension five}
+
+\emph{Four graph sites give independent restrictions.} The exterior squares of any four graph spaces sum directly. Suppose there were a nontrivial zero sum, and retain its nonzero terms with support spaces $V_i$ of ranks $r_i=2$ or $4$. The block bivector on $\bigoplus V_i$ is nonsingular and pushes to zero under addition. The image of the dual addition map is therefore totally isotropic, so $\dim\sum V_i\le\sum r_i/2$. A single term is impossible. The two largest supports are disjoint off zero. Comparing their dimensions with this bound forces four equal ranks.
+
+Rank four would put all graphs in dimension at most eight. Yet any three span nine. Shear one graph to the horizontal space, leaving two distinct nonzero slopes $x,y$. The vertical hyperplanes $C_U x,C_U y$ are different. If a common functional $f\ne0$ killed both, the four-space $\{C_u^* f:u\in U\}\subseteq W^*$ would annihilate the two independent vectors $x,y$. Rank two would put the four planes inside dimension four. There the Pfaffian $p(A)=A_{12}A_{34}+A_{13}A_{24}+A_{14}A_{23}$ vanishes on the individual plane bivectors. On every pair sum it equals one since the planes are disjoint. By the quadratic identity its value on the first three summed is $1+1+1=1$, contradicting equality with the fourth.
+
+\emph{A nonzero vertical part forces $w\ge17$.} Consider the map $R:\Lambda^2 U\to\Lambda^2 W^*$ taking each scalar test of $P$ to its polar. On a simple wedge $u\wedge v$ it gives
+\[
+ B(C_u x,C_v y)+B(C_u y,C_v x).
+\]
+For independent $u,v$ this is nonzero. Otherwise $C_v C_u^{-1}$ would be self-adjoint for $B$. Its characteristic polynomial has no linear factor and so is squarefree of type 5 or $2+3$. Identifying its cyclic module with a product of fields makes $B(x,y)=f(xy)$, zero because every element is a square. Hence every nonzero element of $\ker R$ has Pfaffian one. The kernel has dimension at most two, since a quadratic function on three binary variables cannot be one at all seven nonzero points and zero at zero (sum its values).
+
+We claim the image contains a rank-four form. Otherwise the nonzero forms all have rank two. Their support planes in $W^*$ meet pairwise, since a disjoint pair has rank-four sum. Such a family either shares a line or lies in a three-space, by taking two planes and testing any third against their intersection and sum as in Section~\ref{sec:clubs}. The latter would give image dimension at most three, whereas $\operatorname{rank}R\ge4$. Thus all forms have a common factor $\alpha\ne0$. On $E_0=\ker\alpha$ they vanish, and contraction with any $x\in E_0$ takes values in $F\alpha$.
+
+Write $A_u:E_0\to W/\operatorname{rad} B$ for $C_u$ followed by projection, and $B_0$ for the induced form. We have
+\[
+ B_0(A_u x,A_v y)=B_0(A_v x,A_u y)\quad(x,y\in E_0).
+\]
+If $B$ has rank two, some $A_u$ is onto. Otherwise for each nonzero $u$ one of the three nonzero quotient functionals $\ell$ would satisfy $C_u^*\ell=\alpha$ using its pullback to $W$. For each $\ell$ this holds for at most one $u$. For an onto $A_u$ the identity forces $\ker A_u\subseteq\ker A_v$ for all $v$. Taking a nonzero $x$ there would put the four-space $C_U x$ in the three-dimensional radical.
+
+If $B$ has rank four and $A_u x=0$ for nonzero $u,x$, then contraction of $R(u\wedge v)$ at $x$ gives $y\mapsto B(C_u y,C_v x)$ as $v$ varies. These span dimension three since $C_U x$ contains the one-dimensional radical. This contradicts the common factor. Thus every $A_u$ with $u\ne0$ is invertible. Transport $B_0$ to $E_0$ by $A_e$. The displayed identity makes $A_e^{-1}A_u$ self-adjoint and mutually commuting. Their algebra acts irreducibly, since applying the pencil to any nonzero vector fills $E_0$. A faithful commutative algebra acting simply is a field with its regular module (evaluate at a nonzero vector and use simplicity). Balance over this field again makes the alternating form zero. This proves the claim.
+
+At least $64-4=60$ scalar tests now have nonzero polar. At least 16 have rank-four polar, since a nonzero order-four principal Pfaffian of $R$ is a binary quadratic on six bits. Such a minor exists by alternating elimination, or by expanding the exterior pairing in a basis. The scalar weights for nonzero polar are at least eight and for rank four at least twelve by the paired-variable calculation above in dimension five. Summing over the scalar tests gives $32w\ge60\cdot8+16\cdot4=544$.
+
+\emph{Counting after deletion.} Let $N_j$ count distinct restriction functions on the full layer, including zero, with weight $j$ on the 20 survivors. Nonzero affine functions have full weight at least 16. For $j=4$ their zero set must be an affine hyperplane contained in the survivors. A nonempty fiber of an affine map is an affine flat, and here it must have at least sixteen points. Two distinct such hyperplanes have union of size at least 24. There are thus at most 63 such functions, one nonzero output value for each possibility off the unique hyperplane. All other nonzero words have $j\ge5$.
+
+Independence at four sites gives
+\[
+ \sum_j N_j\binom{20-j}4=2^{r-24}\binom{20}4\le2^{12}\binom{20}4
+\]
+by counting four-subsets of the zero set. For $5\le j\le16$, $7^{-j}/\binom{20-j}4$ decreases, with successive ratio $(20-j)/(7(16-j))$ up to $j=15$. Consequently
+\[
+ E\le\frac{63}{7^4}+
+ \frac{2^{12}\binom{20}4}{7^5\binom{15}4}
+ +\frac{2^{36}}{7^{17}}<0.893 .
+\]
+
+\section{Fifteen prescribed ternary sites}\label{sec:boundary}
+
+In a basis $e,v$ of $U$, $T=C_v$ has no eigenvalue in $F=\mathbb F_3$ and hence has irreducible cubic characteristic polynomial. Identify $W$ with $K=\mathbb F_{27}$ so $T$ is multiplication by some $\theta\notin F$. A graph generator in the exterior square has constant part one, mixed part $e\wedge Tx+x\wedge v$ determining $x$, and vertical part $x\wedge Tx$. Identify $\Lambda^2_F K$ with $K$ by
+\[
+ a\wedge b\longmapsto (ab^3-a^3b)/(\theta^3-\theta).
+\]
+This is an isomorphism because every nonzero bivector in dimension three is simple, and the numerator for independent vectors is nonzero. The graph generators thus become
+\[
+ h(x)=(1,x,x^4)\quad\text{in}\quad F\oplus K\oplus K .
+\]
+This removes all dependence on the irreducible cubic. A nonsingular local coefficient is either 1 or 2. In particular the question asks whether every syndrome is attained with all coefficients nonzero, a stronger test than computing the weight distribution of the known trace code \cite[Corollary~12 in the preprint]{ZWLY}.
+Write $h_x=h(x)$. The row code has parameters $[27,7,15]_3$. On a survivor set $S$, completeness means that every syndrome is a signed sum of all the indicated columns. For spanning $S$ (automatic for $|S|\ge13$ by the section counts below), this says that every coset of the restricted kernel contains a word without zeros. Subtracting the sum of the columns translates coefficients $\{1,2\}$ to $\{0,1\}$, giving the additive basis problem.
+
+\subsection{A dependence from the top coefficient}
+Any four columns are independent. For $d\ne0$ the map
+\[
+ x\longmapsto (x+d)^4-x^4=d^4((x/d)^3+x/d+1)
+\]
+is bijective since $z^3+z=0$ has only the zero root in $K$. Thus nonzero ordered differences of columns determine the ordered pair. A relation with at most four terms has, by the first coordinate, two opposite signs, three equal signs or two signs of each kind. In the three-term case write $h_a+h_b=2h_c$, again an equality of differences. Distinct indices exclude all cases. This is also the distance-five property of the known dual code \cite{ZWLY}.
+
+\nopagebreak[4]Fix a 15-set $S$.
+Write $\ell_v=v\cdot X$, $P_T=\prod_{x\in T}\ell_{h_x}$ and $\tau=\prod_{j=1}^7 X_j^2$. In
+\[
+ A=\mathbb F_3[X_1,\ldots,X_7]/(X_1^3,\ldots,X_7^3)
+\]
+the top degree is fourteen with basis $\tau$. Write $a(T)=[\tau]P_T$ for $|T|=14$ and $b_R(v)=[\tau](P_R\ell_v)$ for $|R|=13$. Repeating each row of the matrix twice gives permanent $(2!)^7a(T)$. Thus the permanent criterion \cite[Corollary~3.4]{ALM} implies completeness when $a(T)\ne0$.
+
+Now $P_S=0$ in $A$, and differentiation descends to $A$ since all the defining cubes have zero derivative. Differentiating in each coordinate gives
+\[
+ \sum_{i\in S}a(S\setminus\{i\})h_i=0. \tag{2}
+\]
+Unless every coefficient vanishes, the support has size at least five. In any rank $r$ the same proof with $2r+1$ columns bounds the number of nonzero certificates below by the minimum distance of the kernel code whenever the vector in (2) is nonzero.
+
+\subsection{One degree lower}
+Suppose every coefficient in (2) is zero. Call such an $S$ exceptional. For $T=S\setminus\{i\}$ the fourteen functionals
+\[
+ b_{T\setminus\{j\}},\qquad j\in T
+\]
+all annihilate $h_i$ by the omission of $j$ from $S$. If their rank is six, every target off $\langle h_i\rangle$ is attainable on $T$.
+
+Indeed, on the sign cube the solution indicator is
+\[
+ Q_y(z)=\prod_{k=1}^7\left(1-((H_Tz)_k-y_k)^2\right),\qquad H_T=(h_x)_{x\in T}.
+\]
+Reduce it to a multilinear polynomial by $z_x^2=1$. Its coefficient of $\prod_{x\in T} z_x$ is $(-1)^7(2!)^7 a(T)$, which also proves the preceding permanent criterion. The coefficient omitting just $z_j$ is
+\[
+ 2(2!)^6 b_{T\setminus\{j\}}(y).
+\]
+Only one linear term $2y_k(H_Tz)_k$ and six negative quadratic terms can contribute. Each pair assigned to a quadratic term can be ordered in two ways. Reduction drops degree by an even number, so degree fourteen cannot contribute to degree thirteen. A nonzero coefficient forces a nonzero value on the sign cube by multilinear interpolation. The common kernel at rank six is precisely $\langle h_i\rangle$.
+
+A signed zero on $S$ supplies both nonzero targets on that line by omission and global negation. One signed zero on $T$ supplies the last target. It therefore suffices to find one signed zero on $S$ and, for five choices of $i$, to verify the rank and find a signed zero after removing $i$.
+
+\subsection{Counting incidences to identify the exceptions}
+Use $K=\mathbb F_3[b]/(b^3-b-1)$, with label $i+3j+9k$ for $x=i+jb+kb^2$. The group $\Gamma$ of $27\cdot26\cdot3=2{,}106$ maps $x\mapsto ax^{3^e}+c$ with $a\ne0$, $0\le e<3$ acts by invertible linear maps on the columns, since the cross terms of a translated fourth power are linear. The computation uses $b^3=b+1$ and works in the alternative coordinates
+\[
+ (1,x,x\wedge bx)=(1,i,j,k,i(i+k)-jk,ij-k^2,j^2-k(i+k)).
+\]
+The isomorphism above with $\theta=b$ sends the last three coordinates to $x^4$. For products of fourteen linear forms one has
+\[
+ [\tau]\prod_{\nu=1}^{14}\ell_{v_\nu}
+ =\sum_{[u]\in\mathrm{PG}(6,3)}\prod_{\nu=1}^{14}(u\cdot v_\nu). \tag{3}
+\]
+Summing the ordinary homogeneous polynomial over the whole vector space kills every monomial except $\tau$, which sums to $(-1)^7$. Passing to the projective sum divides by two, cancelling this sign. In particular (3) is invariant under any common change of basis. It computes $b_R$ by summing the covectors $u$ weighted by the products on $R$.
+
+For a nonzero $u$ write $Z_u=\{x:u\cdot h_x=0\}$. The 1,093 projective rows have respectively $1,351,390,351$ sections of sizes $0,6,9,12$, counted with multiplicity. This follows from the known code distribution and is checked by evaluating the rows. The 741 sections of size at least nine are distinct.
+
+\emph{Why a large section exists.} Every 15-set spans since at most twelve points are in a hyperplane. Put $k=\max_u |S\cap Z_u|$. The row code on $S$ has distance $d=15-k\le6$, as follows. If $d\ge7$, project off the support of a minimum word $w$. For $v$ outside its span, the three weights of $v+\alpha w$ sum to $2d+3\operatorname{wt}(v_{\rm out})\ge3d$. The projection thus has dimension six and distance at least three on at most eight coordinates. After padding to eight positions, disjoint radius-one balls would require $3^6(1+16)\le3^8$. This is impossible. Hence $9\le k\le12$.
+
+\emph{Counting flags.} Count ordered pairs $(S,H)$ where $S$ is exceptional and $H$ is a section attaining $k$. Ties count separately. Take one $H$ per $\Gamma$-orbit and one $A=S\cap H$ of size $k$ per orbit of its stabilizer. For a representative multiply its completion count by
+\[
+ |\Gamma H|\,|\Gamma_H A|.
+\]
+This counts each labelled flag once. The masks in the table are sums of $2^x$ over the labels in $H$. Representatives of the section orbits are chosen by smallest mask at each size. For $A$ take the first omitted tuple in increasing lexicographic order in each orbit.
+
+Complete $A$ to a set $R$ of twelve by taking the smallest $12-k$ labels of $S$ outside $H$. The three remaining labels $p<q<r$ must come later outside $H$. For each large section $Z$ the remaining allowance is $k-|R\cap Z|$. A negative allowance rejects $R$. Allowances zero, one and two forbid respectively vertices, pairs and triples inside $Z$. These are all the occupancy constraints.
+
+For fixed $R$ use the symmetric bilinear form $B_R(v,w)=[\tau]P_R\ell_v\ell_w$. Join two allowed vertices precisely if the pair is allowed and $B_R(h_p,h_q)=0$. The three external omissions in (2) vanish exactly on triangles. For each allowed edge $p<q$, intersect its common higher neighbors with the triple constraints. For each $i\in R$, also intersect with
+\[
+ \big\{r:b_{(R\setminus\{i\})\cup\{p,q\}}(h_r)=0\big\}.
+\]
+These are exactly the other twelve equations. Counting the remaining neighbors gives the number of completions. All tests are reversible.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+Section mask & $k$ & Patterns $A$ & Prefixes & Allowed triangles & Flag count\\
+\midrule
+847189 & 12 & 1 & 1 & 0 & 0\\
+847189 & 11 & 2 & 24 & 52 & 0\\
+847189 & 10 & 12 & 792 & 1,008 & 18,954\\
+847189 & 9 & 38 & 8,360 & 9 & 9,126\\
+511 & 9 & 1 & 455 & 6 & 234\\
+277315 & 9 & 1 & 455 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only the last column carries orbit weights. Prefixes leave at least three larger exterior labels before occupancy tests. Triangles obey all occupancy and bilinear tests before the twelve final equations.
+
+Here are three disjoint orbits, given by \emph{deleted} labels. Each representative satisfies (2) with all coefficients zero.
+
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrl}
+\toprule
+Deleted labels & Orbit & $k$ & Maximizers & Five removals\\
+\midrule
+$0,\ldots,11$ & 234 & 9 & 40 & 12,13,14,15,16\\
+0,1,2,4,7,8,9,11,13,14,17,18 & 2,106 & 10 & 4 & 3,5,12,16,19\\
+0,1,2,5,6,8,9,11,12,13,18,21 & 2,106 & 10 & 5 & 3,4,7,14,15\\
+\bottomrule
+\end{tabular}
+\end{center}
+They supply $234\cdot40+2106(4+5)=28{,}314$ flags, exactly the entire final column. Every exceptional set supplies at least one flag. This proves completeness of the list.
+For each row the computation verifies five ranks of six and six explicit signed zeros (one before removal and five after removal). The witnesses are included with the code. This certifies five choices even when the entire vector in (2) is zero.
+
+\subsection{One witness for both sharp bounds}
+Delete $0,1,3,4,5,6,7,8,10,11,13,18$. The coefficient is nonzero after further removing any one of $12,14,19,21,25$. For each other removal the following table gives a missing target in \emph{wedge} coordinates, left to right.
+
+\begin{center}\small
+\begin{tabular}{lccccc}
+\toprule
+Removed & 2 & 9 & 15 & 16 & 17\\
+Target & 1111010 & 1212202 & 1202000 & 1210102 & 1010221\\
+\midrule
+Removed & 20 & 22 & 23 & 24 & 26\\
+Target & 1021011 & 1201221 & 1120222 & 0000000 & 1202220\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $l=|T|$, write $w_u=l-|T\cap Z_u|$. The exact number $N_T(y)$ of signed solutions satisfies
+\[
+ 3^7 N_T(y)=2^l+\sum_{[u]}(3\cdot\mathbf{1}_{u\cdot y=0}-1)(-1)^{w_u}2^{l-w_u}. \tag{4}
+\]
+In character inversion the two signs at a point contribute 2 or $-1$ according as the evaluation is zero or nonzero. Pair the opposite characters to obtain (4). Each displayed target gives zero on the right. In particular, removal of 24 makes zero impossible. This proves both sharpness claims.
+
+In particular, every 15-set has a complete 14-subset. Fixing either sign at the omitted point and adjusting the target gives two representations on the 15-set. This completes the proof of Theorem~\ref{th:main}.
+
+\subsection{What is special about the graph?}
+Even a system of fifteen columns that splits into two bases after \emph{each} removal can fail. In wedge coordinates take the graph columns labelled
+\[
+ P=(8,9,12,14,16,17,19,20,21,22,23,24,25,26)
+\]
+and replace the graph column at 1 by $v=(1,1,0,0,2,2,1)$. This leaves the first four entries of that column unchanged. Equation (4) gives $N_P(v)=0$, so the resulting matrix misses zero by negation. Yet its row code and kernel both have distance five. The minimum of $14-|P\cap Z_u|+{\bf1}_{u\cdot v\ne0}$ is five. Every four columns are independent, and those at $8,9,20,21,26$ have rank four. For each of the fifteen removals we check the two-base property by testing partitions into sevens. Thus distances, packing of bases and fourteen correct graph columns together do not imply the assertion for fifteen.
+
+\section{When the vertical subspace is in the span}\label{sec:vertical}
+
+We prove Theorem~\ref{th:vertical}. Annihilators turn the span question into balance identities on a symplectic quotient. Here and below, self-adjointness means $B(Ax,y)=B(x,Ay)$. In characteristic two this is weaker than requiring $B(Ax,x)=0$ as in \cite[Remark~2.6]{GG}.
+
+\subsection{The mixed term}
+An alternating functional annihilating $L$ has zero horizontal part by $x=0$. Write its mixed term as $\ell(u,z)$, vertical form as $B$, and $g(z)=\ell(e,z)$. Its equations are
+\[
+ \ell(u,C_v x)-\ell(v,C_u x)+B(C_u x,C_v x)=0. \tag{5}
+\]
+The vertical forms arising this way are exactly the annihilator of $L\cap\Lambda^2 W$ within $(\Lambda^2W)^*$, by extension of a functional from $L+\Lambda^2 W$. Polarization in $x$ gives
+\[
+ B(C_u x,C_v y)=B(C_v x,C_u y).
+\]
+Taking $v=e$ gives self-adjointness. In particular the radical is invariant and on its quotient the operators commute. If $s>2$, scaling $x$ separates degrees one and two, so $B(C_u x,C_v x)=0$ is necessary and sufficient, with zero mixed term sufficient.
+
+If $s=2$, equation (5) with one parameter $e$ forces
+\[
+ \ell(u,z)=g(C_u z)+B(z,C_u z).
+\]
+The last term is linear in $z$ by self-adjointness and binary scalars. On the quotient write $c_u$ for the commuting operators. Substitution gives the necessary and sufficient condition
+\[
+ g([C_u,C_v]x)= B\big(\bar x,c_uc_v(1+c_u+c_v)\bar x\big). \tag{6}
+\]
+Here the bar denotes the image on the quotient where $B$ is evaluated. The left side uses the original operators.
+
+\subsection{The size constraint and normal form}
+
+Every nonzero invariant subquotient has dimension at least $t$. Indeed every $C_u$ for $u\ne0$ remains invertible there, so evaluation on a fixed nonzero vector embeds $U$. Suppose $B\ne0$ and set $Q=W/\operatorname{rad} B$. The commuting algebra generated on $Q$ is a finite commutative $F$-algebra. We use its decomposition into local rings. For clarity, its finitely many maximal ideals are pairwise comaximal. Their intersection is nilpotent since its powers stabilize and Nakayama's lemma applies. The Chinese remainder theorem for sufficiently high powers gives the decomposition. Here the needed Nakayama assertion follows by writing generators of a finite module $M=IM$ as $I$-linear combinations of themselves. The determinant of identity minus that coefficient matrix is a unit when $I$ lies in every maximal ideal, forcing $M=0$.
+
+Each local factor with residue field $K$ of degree $h$ contains a copy of $K$. Raise arbitrary lifts to a sufficiently large power $|K|^j$ killing the nilpotent ideal. This is a well-defined additive and multiplicative section, fixing $F$. Reduction sends the pencil injectively to $K$ since all nonzero parameters act by units (their inverses are polynomials in them). Thus $h\ge t$.
+
+The idempotents are self-adjoint, so the corresponding summands of $Q$ are orthogonal and individually nondegenerate. The form on each is the field trace of a $K$-bilinear form $b_K$ defined uniquely by
+\[
+ \operatorname{Tr}_{K/F}(a b_K(x,y))=B(ax,y)\quad(a\in K).
+\]
+Self-adjointness proves bilinearity. It is alternating since $B(ax,x)=0$ by skew symmetry and balance in odd characteristic, and by $a=z^2$ and $B(zx,zx)=0$ in even characteristic. Therefore each summand has positive even dimension over its field.
+
+It follows that $D\ge2t$. For $D<3t$ the radical must be zero and there is just one summand, of dimension two over $K$. In fact the single two-dimensional conclusion for $Q$ holds up to $D<4t$. On $K^2$ the form is the trace of $\lambda\det_K$ with $\lambda\ne0$. In coordinates adapted to a simple submodule the pencil is triangular with identical diagonal entries $a_u$ because the algebra is local with that residue field. Equivalently, a last nonzero power of the maximal ideal acting on $K^2$ supplies a line killed by it, and the quotient line has nilpotents acting by zero. In the scalar case any line works.
+
+For $s>2$, testing $e,u$ gives $\operatorname{Tr}(\lambda n_u x^2)=0$ for every $x\in K$. Squares span $K$ over $F$ by polarization in odd characteristic and bijectivity otherwise. Thus $n=0$. For $s=2$ with zero radical the commutators vanish and (6) becomes
+\[
+ n_u(a_v^2+a_v)+n_v(a_u^2+a_u)=0 .
+\]
+Indeed this is the lower off-diagonal entry of the operator on the right, and the trace test uses all squares. Some $a_u^2+a_u$ is nonzero. This proves the necessity of \eqref{eq:block}.
+
+Conversely, suppose the pencil has form \eqref{eq:block} over the prescribed field $K$, with $D=2h<3t$. Substitution shows that every trace determinant works. To see that these exhaust the obstructions, observe that the $F$-algebra generated by the pencil contains $C_u=a_u I$ for $s>2$ and $C_u^2=a_u^2 I$ for $s=2$. In either case these scalars form a $t$-dimensional $F$-space by injectivity of $a$ and, in the binary case, bijectivity and linearity of squaring. The subfield they generate over $F$ has degree at least $t$ dividing $h$. A proper divisor of $h$ is at most $h/2<t$, so the algebra contains $K I$. Every obstructing form is therefore balanced over $K$ and hence is a trace determinant by the trace pairing above. This proves the defect and kernel assertions. In these cases $g$ is unrestricted, giving full codimension $D+h$ in $\Lambda^2V$.
+
+For existence in every even dimension $2t\le D<3t$ take the scalar pencil using any embedded copy of the vector space $U$ in $K$ containing 1. For $D\ge3t$ take its dimension-$2t$ instance and append a direct summand of dimension $D-2t\ge t$ with the same parameter space acting by field multiplication. A trace determinant on the first summand still obstructs. This proves the universal dimension statement and Theorem~\ref{th:vertical}.
+
+\subsection{A test in all dimensions}
+Let $N$ be the invariant span of all commutator images in $W$, let $M=W/N$, and let $A$ be the algebra generated on $M$. It is commutative and faithful by construction. Any candidate $B$ factors through $M$ by the polarization argument above. If $M=0$ the defect vanishes.
+Write $c_u$ for the images of the pencil in $A$, and $\bar x$ for the class of $x$ in $M$.
+
+\begin{proposition}
+If $M$ is not cyclic over $A$, there is an obstruction. If $M$ is cyclic and nonzero, identify it with $A$. In this cyclic case, the defect is zero in odd characteristic. For even $s>2$ it is
+\[
+ \operatorname{codim}_F\langle x^2c_uc_v:x\in A,\ u,v\in U\rangle_F \quad\text{in }A. \tag{7}
+\]
+For $s=2$ it is the dimension of the space of $f\in A^*$ vanishing on squares for which some $g\in W^*$ satisfies
+\[
+ g([C_u,C_v]x)= f(\bar x^2 c_uc_v(1+c_u+c_v))\quad(x\in W,\ u,v\in U). \tag{8}
+\]
+\end{proposition}
+\begin{proof}
+If each local residue module has dimension at most one, a simultaneous lift of generators by the product decomposition generates by Nakayama. Otherwise take a quotient of one residue module isomorphic to $K^2$ with scalar action. Pull back its nonzero trace determinant and take zero mixed term. In the cyclic case the annihilator of a generator is zero by faithfulness. Balance over $A$ forces $B(x,y)=f(xy)$, symmetric and therefore zero in odd characteristic. In characteristic two alternation is precisely vanishing on squares. The annihilator equations give (7), including squares by $u=v=e$, and (8). These are linear tests, with $g$ eliminated by projection in (8).
+\end{proof}
+
+\subsection{The case of a single operator}
+When $t=2$ we have $s>2$ and only one operator $T=C_v$ besides the identity. Let $p_1\mid\cdots\mid p_d$ be its nonconstant invariant factors. Then
+\[
+ \delta=\sum_{i<j}\deg p_i.
+\]
+This is a consequence of classical single-operator results \cite{MK,GG}. Indeed the required condition is $B(x,Tx)=0$ for all $x$. By \cite[Lemma~2.5]{GG} every cyclic block is isotropic. Directly, balance moves powers of $T$ from one argument to the other, so pairings within a block generated by $z$ reduce to $B(z,T^k z)$. For even $k$ this vanishes by alternation and for odd $k$ by the required condition, splitting the power equally or as equally as possible. Between blocks $i<j$ the balanced pairing is exactly a functional on $F[X]/(p_i)$ applied to the product of the two arguments reduced modulo $p_i$. This follows by moving powers as above and using $p_i\mid p_j$. The reverse pairing is fixed by skew symmetry. Conversely each such pair of cross terms cancels in $B(x,Tx)$, proving the count.
+
+Equivalently this dimension is the dimension of all solutions $P$ of $T^\top P=PT$ minus that of the symmetric solutions \cite[(1.4)--(1.5)]{MK}. The map $P\mapsto P-P^\top$ takes these solutions onto the required forms by keeping one triangle of cyclic blocks as a preimage. This argument also works in even characteristic without dividing by two.
+
+\subsection{How large can a cyclic obstruction be?}
+
+\begin{proposition}
+For even $s>2$ cyclic failure requires $D\ge8t$. It is impossible for $t=2$ and sharp for even $t\ge4$. For $s=2$ and commuting cyclic action, the same bound holds in the absence of a quotient of type \eqref{eq:block} over a residue field with nonzero Jordan parameter $c$. In this binary situation failure without that quotient is impossible for $t=4$ and the bound is sharp for even $t\ge6$.
+\end{proposition}
+\begin{proof}
+In characteristic two $R=\{x^2:x\in A\}$ is a subring containing $F$. The constraint span in (7), or in (8) when the operators commute, is an $R$-module (include $R$ itself). It splits by local factors since idempotents are squares. In a failing factor with radical $\mathfrak m$ and coefficient field $K$, reduce modulo the ideal generated by all squares of elements of $\mathfrak m$. Indeed these squares form the maximal ideal of the local square ring, so Nakayama shows that failure persists after reduction. Denote the reduced algebra by $T$. Every element of its radical has square zero. Write $c_i=a_i+\eta_i$ for the images of the pencil basis, with $a_i\in K$ and radical deviations $\eta_i$. These deviations generate $T$ as a $K$-algebra.
+
+For $s>2$ the reduced constraint space contains $K$, the deviations and every pair product, since $c_e=1$. Failure requires a surviving product of three deviations. For binary scalars write $d_i=a_i^2+a_i$. Modulo constants the constraints are spanned over $K$ by
+\[
+ d_i\eta_j+d_j\eta_i+\eta_i\eta_j .
+\]
+Take the $K$-span of the pairs $(d_i,\eta_i)$ and choose a pair $(1,z)$. Let $Y$ consist of deviations paired with zero. Bilinearity and alternation give the constraint space $K+Y'+\langle Y'Y'\rangle_K$, where $Y'=(1+z)Y$, because $(1+z)^2=1$.
+
+If $z$ is independent of $Y$ modulo the square of the radical of $T$, a linear functional on that radical modulo its square, zero on $Y$ and one on $z$, gives an algebra quotient to $K[\epsilon]/(\epsilon^2)$ by sending radical elements to their functional values times $\epsilon$. This gives the excluded action $a_i+d_i\epsilon$ on the regular module. Otherwise $Y'$ spans the radical modulo its square, hence generates the algebra with $K$ by successive products and nilpotence. Again failure requires a surviving triple. There are at most $t-2$ independent generators in $Y'$ since the pair for $e$ is zero and the first projection has dimension one. The nonbinary argument uses at most $t-1$ generators.
+
+Three radical elements with nonzero product generate a copy of $K[X,Y,Z]/(X^2,Y^2,Z^2)$. Any nonzero ideal of this truncated algebra contains $XYZ$, by multiplying a polynomial by the complementary monomial of a minimal support term. Thus $D\ge8[K:F]\ge8t$.
+
+For sharpness take the displayed truncated algebra over $K=\mathbb F_{s^t}$ acting on itself. Lift a residue basis starting with 1 by adding $X,Y,Z$ respectively to three other basis elements. For binary $t\ge6$ leave one further basis element $a\notin\mathbb F_2$ unchanged. All nonzero pencil elements are units and their squares span $K$, so they generate the algebra. The trace of the $XYZ$ coefficient annihilates the constraints. In the binary case the unchanged element forces the putative Jordan parameter to vanish in every such quotient, since it belongs to the coefficient field and $a^2+a\ne0$. This proves the claim.
+\end{proof}
+
+\subsection{Why the binary mixed row matters}
+
+For $s=2$, $t\ge4$ even, put $K=\mathbb F_{2^t}$, $d_a=a^2+a$, $n_a=\sqrt{d_a}$ and $m_a=\sqrt{n_a}$. On $K^3$ take
+\[
+ C_a=aI+n_a E_{21}+m_a E_{32}\qquad (a\in K).
+\]
+These are binary-linear in the parameter, invertible off zero, with $C_1=I$. The commutators have entry $m_a n_b+m_b n_a$ at $(3,1)$ only. Some entry is nonzero since square root cannot be proportional to identity on the image of $n$, which has binary dimension $t-1$. Thus $N$ is exactly the last coordinate. On $M=K^2$ the pencil generates the dual numbers over $K$ (squares give the coefficient field), acts cyclically and has zero defect by \eqref{eq:block}, since $n$ is not proportional to $d$.
+
+Upstairs every trace determinant on those first two coordinates lifts. Take $g(x)=\operatorname{Tr}_{K/F}(\sqrt\lambda\,x_3)$. Squaring the commutator coefficient gives $n_a d_b+n_b d_a$, proving (6) by trace invariance under squaring. Every candidate factors through $M$ and is balanced over $K$, so the defect is exactly $t$. This is the earliest possible dimension for failure upstairs with success on the commuting quotient, since a nonzero $N$ costs at least $t$ dimensions.
+
+\section{Free vertical forms at the determinant obstruction}\label{sec:clubs}
+We return to $D=2t$, $t\ge4$, in the obstructed case of Theorem~\ref{th:vertical}. The determinant in that theorem is $K$-valued. The choice of a nonsingular form at a vertical site need not realize every determinant in its linear span.
+
+\subsection{One free site}
+
+Write $S\le K^2$ for a vertical site and $J=\ker(\Delta|_{\Lambda^2 S})$. If $P=S\cap Kp$ has dimension $t-1$, write $S=P\oplus Fv$. Then $\Delta(v\wedge-)$ is injective on $P$ and $\Delta(\Lambda^2 P)=0$. Thus $J=\Lambda^2 P$ consists of singular bivectors. The attainable determinants are exactly $H\setminus\{0\}$, where $H=\Delta(v\wedge P)$ is a hyperplane in $K$. For any nonzero $p'\in P$, use $v\wedge p'$ and pair a complement of $Fp'$ inside $P$.
+
+Conversely assume $J$ contains no nonsingular bivector. Here a $K$-line itself has $J=\Lambda^2 S$ and is excluded. We have $\dim J\ge\binom t2-t$. We first show that $J\subseteq\Lambda^2 P$ for some hyperplane $P$ of $S$, or that the club conclusion already holds.
+
+For $t=4$ every nonzero member of $J$ has rank two. Its support plane meets every other such plane nontrivially, since disjoint supports would give a rank-four sum. There are at least two distinct planes since $\dim J\ge2$. Fix two, with intersection $Fp$ and sum $P$. Either all planes lie in $P$ or a plane outside meets $P$ precisely in $Fp$. In the latter case all planes inside $P$ must contain $p$, and the same holds for every outside plane by the original two intersections. Thus $J\subseteq p\wedge S$. The kernel inside $p\wedge S$ has dimension $\dim(S\cap Kp)-1$, proving the club condition.
+
+For $t\ge6$ apply the bounded-rank theorem of de Seguins Pazzis \cite[Theorem~1.4 in the preprint]{dSP} over $F$, including the field of two elements. With $a=t/2-1$, the upper rank is at most $2a$. Put
+\[
+ b(j,k)=\binom j2+\binom k2+j(t-j).
+\]
+Our dimension lower bound exceeds $b(1,t-3)$ and $b(a-1,3)$ by $2a-3$ and $(a^2+a-4)/2$ respectively. The theorem places $J$ after a basis change inside $\Lambda^2P$ for a hyperplane, or inside $A_0\wedge S$ for an $a$-space $A_0$. The lower bound minus the latter dimension is $(a-2)(a+1)/2$. Equality forces $t=6$ and $J=A_0\wedge S$, which forces $S\subseteq Kp$ for $0\ne p\in A_0$, impossible.
+
+In the hyperplane case $\dim\Delta(\Lambda^2P)\le1$ by subtracting the dimension of $J$. If $P$ contained two $K$-independent vectors, pairing against them would embed $P$ into two copies of this image, contradicting $\dim P=t-1\ge3$. Hence $P$ lies in a $K$-line as required.
+
+The number of failing individual $F$-subspaces is
+\[
+ (s^t+1)\frac{s^t-1}{s-1}\left(\frac{s^{t+1}-1}{s-1}-1\right)
+ =s(s^t+1)\left(\frac{s^t-1}{s-1}\right)^2.
+\]
+Choose the unique line with intersection dimension $t-1$, the intersection hyperplane in it, then a line in the quotient distinct from the remaining direction of the original line. This counts subspaces before projectivizing the associated linear sets.
+
+\subsection{Several free sites}
+
+Every nonclub admits determinant zero. A $K$-line admits only zero. A club and any second site $S$ that is not a $K$-line together attain every sum in $H+Z_S$, where $Z_S=\Delta(\Lambda^2 S)$. Indeed $\dim Z_S\ge t/2$ by pairing against two $K$-independent elements of $S$. Choose a functional $\phi$ with kernel $H$, and $\psi$ nonzero on $Z_S\cap H$, which has positive dimension. Given $x\in H+Z_S$, require
+\[
+ \phi(z)=\phi(x),\qquad \psi(z)=b'\ne\psi(x).
+\]
+These are consistent on $Z_S$ by first solving the first equation and then moving in $Z_S\cap H$. The map from $\Lambda^2 S$ to the pair of scalars has rank at most two. On its image the Fourier error for one nonsingular bivector is at most $(s^2-1)/(s^{t-1}-1)<1$ by Section~\ref{sec:fourier}. We may therefore use an attainable $z$, leaving $x-z$ nonzero in $H$ for the club.
+
+For any other site its attainable determinants project onto the entire image modulo $H$, by the same argument with one scalar. Thus if the club and a second site outside the family of $K$-lines are present, the entire sum of the determinant images is attainable. In particular zero is. The only failure is one club with all other members $K$-lines.
+
+A club meets $1+s^{t-1}$ lines. Outside its large intersection it has $s^{t-1}$ one-dimensional $F$-directions on different $K$-lines, since any two-dimensional intersection there would contradict disjointness from the large intersection. Add all avoiding lines to reach the maximum failing size in Theorem~\ref{th:clubs}.
+
+For example, at $s=2$ and $t=4$ a single club avoids eight $K$-lines. With all $256$ graphs present the largest failing configuration in this geometry has $256+9=265$ sites. Every vertical partial spread giving total length $266$ through $273$ works. Taking all seventeen $K$-lines reaches the last value.
+
+\section{From site geometry to distance and redundancy}\label{sec:bounds}
+
+We take $n\ge4$. A stabilizer is described by its Pauli labels with phases suppressed. Field-linearity means linearity over $\mathbb F_q$ in the symplectic label space $\mathbb F_q^{2n}$. Additivity means linearity over the prime field. We write $((n,K,d))_q$ with $K$ the dimension of the quantum subspace, and $[[n,k,d]]_q$ when $K=q^k$ and $k$ is integral. Redundancy in $q$-ary units is $n-\log_q K$. For $K>1$, distance is the minimum site weight in the normalizer outside the stabilizer. For a state ($K=1$) use the least nonzero stabilizer weight. Purity to $d$ excludes nonzero checks of weight below $d$.
+
+Let $F=\mathbb F_s\subseteq\mathbb F_q$, $q=s^m>2$, $t=2m$ as before. The $F$-dimension $R$ of an $F$-linear stabilizer is its redundancy in $s$-ary units. The quantum subspace has dimension $K=s^{mn-R}$, so its redundancy in $q$-ary units is $R/m$. We use $K$ for this number only in the coding sections. Write $A_s(h,t)$ for the largest size of a partial $t$-spread in $F^h$, zero for $h<t$. This is $A_s(h,2t;t)$ in subspace code notation. Put
+\[
+ P_h=\frac{s^h-1}{s^t-1},\qquad
+ L_h=1+\frac{s^h-s^{t+\rho}}{s^t-1},\qquad
+ \rho=h\bmod t\quad(h\ge t \text{ for }L_h).
+\]
+
+\begin{theorem}[Subfield transfer]\label{th:transfer}
+Let $R=t+D>2t$. At distance at least three every $F$-linear stabilizer has $n\le A_s(R,t)$. If it is impure then $n\le s^D$. There are pure stabilizers of actual distance three for every integer
+\[
+ s^{D-1}<n\le s^D+A_s(D,t).
+\]
+For the full graph layer of a suitable multiplication pencil, every prescribed vertical partial spread with arbitrary nonsingular bivectors on its members is allowed, even after any twelve graph deletions.
+
+The interval reaches $L_R$, which is the maximum if $t>(s^\rho-1)/(s-1)$ for $\rho=R\bmod t$. Every constructed length above $A_s(R-1,t)$ has minimum $F$-redundancy $R$.
+\end{theorem}
+
+\begin{theorem}[Integral redundancy]\label{th:integral}
+For every prime power $q>2$ and $r\ge4$, the maximum length at redundancy $r$ and distance at least three among field-linear stabilizers is
+\[
+N_r=
+\begin{cases}
+(q^r-1)/(q^2-1) & r\ \text{even},\\
+1+(q^r-q^3)/(q^2-1)& r\ \text{odd}.
+\end{cases}
+\]
+For $n\ge4$ the minimum redundancy is the least $r\ge4$ with $n\le N_r$. At that redundancy a pure code of distance exactly three exists. The same claims hold for additive stabilizers with integral redundancy when $q$ is prime or $q=4$.
+\end{theorem}
+
+\subsection{Checks and syndromes}
+Use at a site the alternating pairing
+\[
+((x,z),(x',z'))\longmapsto
+\operatorname{Tr}_{q/s}(xz'-zx').
+\]
+It is nondegenerate by the field trace pairing. In dual bases it is the standard symplectic pairing on $F^t$. Absolute trace gives the physical commutator. Since the checks are closed under all $F$-scalars, vanishing of all absolute pairings with checks is equivalent to vanishing of all $F$-pairings, by trace transitivity and nondegeneracy. This applies to both commutation and the normalizer. The stabilizer correspondence \cite[Theorem~13 of the preprint]{KK} supplies the phases and the dimension $q^n/s^R$.
+
+Let $V=F^R$. In an $R$-row generator matrix let the site blocks be maps $B_i:F^t\to V$. A local error maps to its syndrome by $B_i$ composed with an invertible symplectic matrix. With the coordinate basis and $J=\sum_{j=1}^{m} e_j\wedge e_{m+j}$, commutation says
+\[
+\sum_i(\wedge^2 B_i)J=0\quad\text{in }\Lambda^2 V. \tag{9}
+\]
+Here $u\wedge v$ corresponds to $uv^\top-vu^\top$, also in characteristic two. A bivector has rank equal to the rank of this alternating matrix. On any prescribed $t$-space every nonsingular bivector is attainable by choosing the columns, by the symplectic basis theorem on its dual. This is a choice of checks. It need not be a physical equivalence of codes. In the binary case compare the geometric formulation of Ball, Moreno and Simoens \cite{BMS}.
+
+Thus full row rank is equivalent to the images spanning $V$. Purity to three and distance at least three together are equivalent to injective blocks with pairwise disjoint images off zero. A dependence on up to two sites is exactly a nonzero short normalizer label. This proves the upper bound for codes pure to three.
+
+Here is the distance-three Singleton inequality directly. Write $C$ for the check space and $C_A$ for the checks supported on a given pair $A$. Distance at least three implies that every normalizer vector on $A$ belongs to $C$, also for a state. By nondegeneracy, $2t-\dim(C|_A)=\dim C_A$, with $C|_A$ denoting projection. For a disjoint pair $B$ one has $\dim(C|_A)\le R-\dim C_B$. Interchanging $A,B$ and adding gives $R\ge2t$.
+
+\subsection{Short checks and projection}
+If there is a nonzero check of weight at most two, choose a maximal collection of $\ell\ge1$ such checks with mutually disjoint supports. They are independent. Off their union a dependence on at most two sites would be in the normalizer, hence in the stabilizer and disjoint from the collection. This is impossible. The remaining blocks are therefore disjoint $t$-spaces lying in the common annihilator of the $\ell$ row functionals defining these checks. The argument includes a lone remaining site. Consequently
+\[
+ n\le 2\ell+P_{R-\ell}\le\max\{2+P_{R-1},2R\}\le s^{R-t}\qquad(R\ge2t). \tag{10}
+\]
+The middle inequality is convexity. For the last one $P_{R-1}<s^{R-t}s^t/(s(s^t-1))\le(9/16)s^{R-t}$ and $s^{R-t}\ge9$. Also $4t\le s^t$ for $t=2,s\ge3$ and for even $t\ge4,s\ge2$, and the right side grows at least twice as fast at each increment of $R$. A graph spread below gives at least $s^{R-t}+1$ spaces for $R\ge2t$. Thus degeneracy cannot raise the geometric maximum.
+
+A code pure to three might still be impure at its actual distance if that distance is larger. To finish the stronger assertion in Theorem~\ref{th:transfer}, suppose $n>s^D$, $D=R-t\ge t$. By (10) all site blocks now form a partial spread. Every nonzero check vanishes on at most $P_{R-1}$ entire blocks, by packing inside its kernel hyperplane. Thus its weight is at least $n-P_{R-1}>3$. If no three blocks were dependent, projection along any one block would leave $n-1$ disjoint $t$-spaces in dimension $D$, contradicting $n-1\ge s^D>P_D$. Hence there is a normalizer triple and it is logical. Every code above this threshold is pure of actual distance three.
+
+\subsection{The packing bound}
+Partitioning nonzero vectors gives $A_s(h,t)\le P_h$. For $t\mid h$ equality follows by field reduction. In general, take $s^{h-t}$ graphs of multiplication from a fixed $t$-space in $\mathbb F_{s^{h-t}}$ to that field and iterate inside the vertical space, stopping with one block in dimensions $t$ through $2t-1$. This gives $L_h$ for $h\ge t$. N\u{a}stase and Sissokho \cite[Theorem~5 in the preprint]{NS} give equality under the condition in Theorem~\ref{th:transfer}, including the earlier cases of Beutelspacher and Kurz.
+
+For $t=2$ we recall the odd-dimensional argument of Beutelspacher \cite{Beu}, as presented in \cite[Corollary~1 in the preprint]{HKK}. Let $s=q$ and $r$ be odd. At $N_r$ lines in projective dimension $r-1$ there would be $q^2$ uncovered points. More lines would leave $h=1+j(q+1)$ with $0\le j\le q-2$. In each hyperplane the number of holes is $h\bmod q$ in the sense of congruence, since both the whole space and every line lose multiples of $q$ points. The least possible count is $j+1>h/q$, while the mean is $h(q^{r-1}-1)/(q^r-1)<h/q$. This rules out larger partial line spreads.
+
+\subsection{Actual distance on the prescribed graphs}
+Let $D>t$. For any normalized pencil, a nonzero row functional $(g,f)$ misses no graph if $f=0$. Otherwise the equations $g(u)+f(C_u x)=0$ for basis vectors of $U$ have $t$ independent linear parts in $x$ because $C_u$ is invertible for $u\ne0$. Thus at most $s^{D-t}$ graph sites lie in its kernel. Whenever the selected graphs number $H\ge s^{D-1}$, full row rank follows, and every nonzero check has weight at least
+\[
+ H-s^{D-t}\ \ge\ s^{D-1}-s^{D-t}>3.
+\]
+The smallest cases are $(s,t,D)=(3,2,3)$ and $(2,4,5)$. If $n>s^{D-1}$, projection along one site would leave too many sites for dimension $D$ unless a normalizer triple exists, since $n-1\ge s^{D-1}>P_D$. That triple must be logical.
+
+In particular $s^D-12>s^{D-1}$. For all configurations of Theorem~\ref{th:main} with disjoint vertical sites, the sole remaining condition for these pure codes of distance three is the membership of the prescribed vertical sum in $L$.
+
+\section{Multiplication graphs and shorter lengths}\label{sec:thin}
+
+Take $D>t$, $W=\mathbb F_{s^D}$, $b$ of degree $D$ over $F$, $U=\langle 1,b,\ldots,b^{t-1}\rangle_F$, and $V=U\oplus W$. Write $G_a(u)=(u,au)$ for $a\in W$. These graphs are pairwise disjoint off zero and avoid $0\oplus W$. For fixed $A\in\Lambda^2 U$, the entries of $(\wedge^2G_a)A$ have total degree at most two in the $D$ \emph{ground-field coordinates} of $a$. Summing over $W$ gives zero, as each monomial omits at least one variable.
+
+This choice has no vertical obstruction for any $D>t$. Indeed polarization of (5) forces $B(x,by)=B(bx,y)$, which extends to every polynomial in $b$. Thus $B(x,y)=B(1,xy)$ is symmetric and alternating. It vanishes in odd characteristic, and also in even characteristic since every field element is a square. Theorem~\ref{th:main} therefore permits every vertical partial spread on this pencil with up to twelve prescribed graph deletions. Taking subsets of a maximum vertical spread proves the construction at all $s^D\le n\le s^D+A_s(D,t)$.
+
+\subsection{The odd endpoint with five rows}
+For $m=1,D=3$ begin with $1\wedge b$ on each graph. In odd characteristic replace the weights at $0,1,-1$ by $-1,2,2$. The differences $-2,1,1$ kill constants and linear terms. The vertical contribution is $2(1\wedge b)$. In characteristic three all three new weights are $-1$, still nonzero. In even characteristic add $c\notin\{0,1\}$ to the four weights at $0,1,b,1+b$. The constant and linear terms cancel and the vertical contribution is $c(1\wedge b^2)$, nonzero since $b$ has degree three. Add a vertical line with the negative of the resulting bivector.
+This attains $q^3+1$ with at most four changed weights. For higher odd redundancies add full layers recursively, using the already balanced configuration in the vertical space. In this comparison the outer layers are those of Bierbrauer and Edel \cite[Theorems~11 and 12 in the author version]{BE}. With outer index $r-2$ their odd length is $q^3(q^{r-3}-1)/(q^2-1)=N_r-1$. For $q=3$ the tabulated length 28 already provides the initial endpoint for the recursion \cite{G28}.
+
+\subsection{Choosing the survivors over a nonbinary field}
+The next constructions choose the surviving graphs for $n<s^D$. They need not work on an arbitrary set of the same size.
+Take a nonsingular $A$ on $U$. A function $w:W\to F$ orthogonal to all polynomials of total degree at most two gives (9) on its support by using $w(a)A$. This is a puncture-code argument \cite{RA,KK}. The scalar weights used here are also available from \cite[Propositions~8, 14 and 15]{SXS} and \cite[Theorem~15 in the preprint]{SLNS}. For $s=5$ the cited weights lie already in the subcode of order $4D-4$. We give elementary choices. Affine restrictions preserve degree. Masks on disjoint affine pieces can be used independently.
+
+\begin{itemize}
+\item For $s\ge5$ use parallel lines. Choose $j$ points $a_i$ on a line, $4\le j\le s$, with weights $1/\prod_{k\ne i}(a_i-a_k)$ in the line parameter. Interpolation at degree $j-1$ kills every quadratic. The intervals $[4h,sh]$ for $h$ lines meet or are consecutive for $h\ge3$. Thus every length from 12 to $s^D$ occurs.
+\item For $s=4$ partition into affine planes. Every degree-at-most-three polynomial kills quadratics on a plane, since the product has degree below $2(4-1)$. In general, summing a monomial over $F^j$ gives zero unless every exponent is a positive multiple of $s-1$. Indicators of unions of parallel lines are univariate functions represented in degree at most three. They give sizes $4,8,12,16$. The masks $xy,xy-1,N(x,y),N(x,y)-1$, where $N$ is the norm in a quadratic extension in any basis, give $9,13,15,11$. Indeed the norm is anisotropic with five preimages of 1. Two planes give every size from 17 to 32 by pairwise sums. Adding full planes covers the remaining lengths.
+\item For $s=3$ partition into affine cubes. For $9\le j\le27$ choose $g(x,y)$ with integer values in $\{-1,0,1\}$ summing to $j-18$. For $j\equiv0,-1,1\bmod3$ respectively put $h=0,xy,x^2+y^2$. Then $(z+h)^2+g$ has support size $j$ since the fiber size is $2+g$. In reduced polynomial form (exponents at most two), the coefficient of $x^2y^2$ in $h^2+g$ is the sum of its values. The sums of $h^2$ are respectively $0,1,-1$ in the field, so this coefficient vanishes. The mask has degree at most three and its product with a quadratic has degree below six. The intervals $[9h',27h']$ from $h'$ cubes overlap.
+\end{itemize}
+
+Since $D\ge3$, these choices suffice for $s^{D-1}<n\le s^D$.
+
+\subsection{Binary masks and one vertical site}
+Here scalar masks killing constants have even support. We first give even numbers of graph sites a choice of three nonsingular bivectors. We then handle odd lengths by a four-site change and one vertical site.
+
+\emph{Even lengths.} In five binary variables $x,y,z,u,v$, two quadratics $f,g$ give a color $(f,g)$ at every point. Omit $(0,0)$. The following choices give all the even sizes from 16 to 32 and each has a constant nonzero color on some affine two-flat.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+$f$ & $g$ & Size\\
+\midrule
+$1+x$ & $0,yz,yz+uv,y$ or their complements & $16,20,22,24,26,28,32$\\
+$(1+x)(1+y)$ & $xz+yu+zu$ & $18$\\
+$1+(1+x)(1+y)$ & $1+zu$ & $30$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the first row use $x=y=u=0$. In the second row there are eight points over $x=y=0$ and respectively $2,2,6$ more over the other three pairs (including the free bit $v$). Use $x=y=z=0$ for the constant plane. In the third row 24 points have $f=1$ and six others have $g=1$. Use $x=1,y=z=0$. Sums of $h$ five-flat sizes fill every even number in $[16h,32h]$. There are $2^{D-5}$ disjoint parallel five-flats, enough for all even $16\le H\le2^D$.
+
+Choose nonsingular $A,B,A+B\in\Lambda^2 U$. Use $fA+gB$ on the selected graphs. Its total pushforward is zero since each entry has degree at most four on its five-flat. We may arrange that the constant plane has color $A$ by an invertible recombination of the two functions, and that its four indices are $0,1,b,1+b$ by an affine choice of coordinates on $W$.
+
+\emph{Odd lengths.} Set $H=n-1\ge 2^{D-1}$, and write $e_i=b^i$ for $0\le i\le t$ in $W$. The first $t$ of these are also a basis for $U$. On the two paths of even and odd indices among $0,\ldots,t$ with consecutive edges $(i,i+2)$, choose a matching of $m$ edges. The paths have $m+1$ and $m$ vertices so exactly one vertex remains. Let
+\[
+ X=\sum_{(i,i+2)\text{ chosen}}e_i\wedge e_{i+1}\ \in\Lambda^2 U.
+\]
+Add $X$ to the four copies of $A$ on the chosen plane. The total change is vertical and equals
+\[
+\sum_{(i,i+2)\text{ chosen}}
+ (e_i\wedge b e_{i+1}+b e_i\wedge e_{i+1})
+ =\sum_{(i,i+2)\text{ chosen}} e_i\wedge e_{i+2}.
+\]
+It has rank $t$ by the matching. Add precisely this bivector on its vertical support to obtain zero in characteristic two.
+
+It remains to justify that the initial pencil can be chosen with $A+X$ also nonsingular. If $X$ has rank $2k\ge4$, put it in standard symplectic form on its support. Replace the identity cross block of that form by the matrix of multiplication by an element of $\mathbb F_{2^k}\setminus\{0,1\}$, and use its transpose in the other block. This gives $A$ on the support. Extend by a nonsingular alternating matrix on an even-dimensional complement. Both $A$ and $A+X$ are nonsingular. For rank two put the two factors of $X$ in the first half of a paired basis and use the standard cross pairing for $A$. The zero case is immediate. Finally in a paired basis for any such $A$, the same multiplication construction in dimension $m\ge2$ gives $B$ with $B,A+B$ nonsingular. These are choices in the space of bivectors, independent of the slope coordinates.
+
+All the cases above have at least $s^{D-1}$ graphs and total length greater than $s^{D-1}$. Hence the rank and distance argument applies. The identity $s^D+L_D=L_R$, the packing bound and monotonicity of $A_s(h,t)$ in $h$ finish Theorem~\ref{th:transfer}. For $m=1$ the packing formula is $A_q(r,2)=N_r$ and $N_{r-1}\ge q^{r-3}$, giving the intervals $N_{r-1}<n\le N_r$ for $r\ge5$.
+
+\section{Boundary lengths and the ququart transition}\label{sec:q}
+
+\subsection{Redundancy four}
+For completeness we include a construction of this previously known case \cite{LX,GR}. Work over $\mathbb F_q$ with $U=W=\mathbb F_{q^2}$ in a common basis. Use graph slopes $a=x+\beta y$ and a possible vertical site $\infty$. In (9), a slope contributes the horizontal determinant 1, mixed entries linear in $x,y$, and the vertical determinant $\operatorname{Norm}(a)$. Thus it suffices to annihilate the four rows $(1,x,y,\operatorname{Norm}(a))$ with weights on the finite points, adding $(0,0,0,1)$ at infinity. Any two sites span dimension four, any three are dependent, and a nonzero check misses at most one site. For $n\ge5$ the triple is logical. At $n=4$ the stabilizer is its own normalizer and has minimum three.
+
+For $q\ge5$ parallel lines give all $4\le n\le q^2$ by Section~\ref{sec:thin} except for $6,7,11$ when $q=5$. For 6 and 7 at $q=5$ combine two four-point line masks intersecting at one selected point, scaling the second to cancel there or keep the sum nonzero. For 11 at $q=5$ start with the seven-point sum and add a disjoint four-point mask parallel to the second line through an unused point of the first. For the full $q^2+1$ the constant finite mask first gives total zero since a quadratic has degree below $2(q-1)$. Use the change of the five-row construction and cancel the nonzero vertical residual at infinity. In even characteristic $\beta^2$ is outside the base field because squaring is bijective, so this change works in degree two as well.
+
+For $q=3,4$ use the following weights in lexicographic order of $(x,y)$ followed by infinity, one word per successive length starting at four. For three use $x^2+y^2$. For four encode $0,1,w,w+1$ by $0,1,2,3$ with $w^2=w+1$ and use $x^2+xy+w y^2$. These are norms since $X^2+1$ over three and $X^2+X+w$ over four are irreducible. Direct substitution gives zero in each row, as also checked by the accompanying code.
+
+\begin{center}
+\begin{minipage}{.82\linewidth}\small
+\begin{verbatim}
+q=3
+0000001111 0000121021 0001112220 0001111112
+0011212111 0111221221 1111112221
+
+q=4
+00000000000001232 00000000001100111 00000000001101323
+00000000001113312 00000000012311112 00000000112211223
+00000001111311121 00000011111112123 00000111111311212
+00001111112211223 00011111111211131 00111111111112122
+01111111111213112 11111111112211223
+\end{verbatim}
+\end{minipage}
+\end{center}
+
+\emph{Integral ququart redundancy.} Put $(s,t,R)=(2,4,2r)$. The residues are zero or two, so $4>2^\rho-1$ and \cite[Theorems~4--5 in the preprint]{NS} give $A_2(2r,4)=L_{2r}=N_r$. The field-linear constructions already attain every claimed integral interval. This completes Theorem~\ref{th:integral}.
+The prime case needs no change, since the two linearity requirements coincide.
+
+\subsection{Two adjacent lengths}
+For $q=4$ take $b^3=b+1$ over $\mathbb F_4$ (the cubic has no root) and $c=w$ in the five-row construction. For $a=u+vb+zb^2$ the columns are
+\[
+(1,0,u,v,z)^\top,\qquad \lambda_a(0,1,z,u+z,v)^\top ,
+\]
+where $\lambda_a=1+w$ at $0,1,b,1+b$ and 1 elsewhere. The final columns are $(0,0,1,0,0)^\top,(0,0,0,0,w)^\top$. The accompanying 65-site matrix has these entries. Three first columns at $0,1,w$ are dependent and no nonzero check is supported there.
+
+For an additive code at $(n,k)=(65,60)$, distance four or more is impossible. If pure to four, projecting out one site would give 64 disjoint four-spaces in binary dimension six. If a check of weight at most three exists, apply the disjoint-support argument of (10) with support size three. It gives $n\le30+511/15<65$. At $(66,61)$, $R=10$ still, so distance three is impossible by Theorem~\ref{th:integral}. For distance two take the all-one $X$ and $Z$ checks over $\mathbb F_4$ and three $X$ checks on disjoint pairs with entries $(1,1)$. These five independent rows generate a commuting field-linear stabilizer since 66 and 2 are even. No nonzero one-site error commutes with the full $\mathbb F_4$-span of the first two rows, by the trace pairing of Section~\ref{sec:bounds}. An equal nonzero $Z$ pair outside the three pairs is logical. Thus the additive distance optima at these two fixed dimensions are 3 and 2, respectively.
+
+\emph{Allowing all additive dimensions.} Some consequences of Theorem~\ref{th:transfer} are displayed below. The third column records a constructed length, the fourth a valid upper bound. The last column is the range in which these arguments give minimum binary redundancy, hence largest additive $K$ at distance at least three.
+\begin{center}\small
+\begin{tabular}{ccrrc}
+\toprule
+$R$ & $n-\log_4 K$ & Reached & Upper bound & Lengths of minimum $R$\\
+\midrule
+8 & 4 & 17 & 17 & 4--17\\
+9 & 4.5 & 33 & 33 & 18--33\\
+10 & 5 & 65 & 65 & 34--65\\
+11 & 5.5 & 129 & 132 & 66--129\\
+12 & 6 & 273 & 273 & 133--273\\
+\bottomrule
+\end{tabular}
+\end{center}
+The ceiling 132 is from \cite[p.~27 in the preprint]{HKK} for $A_2(11,4)$ in our notation. At lengths 130--132 we construct $R=12$ by Section~\ref{sec:thin}, but do not decide $R=11$. At length 66 the largest additive dimension for distance at least three is therefore $2^{121}=4^{60.5}$, while $4^{61}$ permits distance two. At 65 the dimension $4^{60}$ is already optimal even allowing fractions. For a different intermediate field, $q=9$, $s=3$, $t=4$, $R=9$ gives the exact maximum $3^5+1=244$ and minimum $R$ on 83--244. At $R=10$ the strict condition fails ($4=1+3$), so the transfer alone does not certify maximality there.
+
+For comparison with the fixed geometry problem, at $R=9,10,11$ the multiplication pencil with one prescribed vertical site and up to twelve graph deletions gives $21$--$33$, $53$--$65$ and $117$--$129$, respectively. The longer intervals in the table also use the freedom to choose sites.
+
+\section{Computation and limitations}
+
+\subsection{Reproduction and trusted computing base}
+The computer-assisted part of Theorem~\ref{th:main} is the classification and witness calculation in Section~\ref{sec:boundary}. It uses Python integers, finite field operations and bit sets. We used CPython 3.12.3 and its standard library. The accompanying program checks the package digests and runs both computations from the definitions. There is no solver, floating-point decision or imported orbit catalogue. The claims rely on the printed arguments, the stabilizer correspondence \cite{KK}, the compression theorem \cite{dSP}, the packing bounds \cite{NS,HKK} and the correctness of the programs, interpreter and underlying machine. The computation does not formalize the proofs.
+
+For the finite classification, a label $j$ has bit $2^j$. For each projective row take the representative with first nonzero entry one and store the sets of entries zero and $-1$. On a given subset, a zero entry kills the product in (3). Otherwise the parity of the number of negative entries gives its sign. Generating all affine semilinear permutations gives the section and stabilizer orbits. The flag calculation starts from $55$ section patterns and $10{,}087$ prefixes. It intersects sets of permissible third vertices using (3), without storing any complete sumset. The three representatives are checked for disjoint orbits separately. The signed zeros are supplied as witnesses, with a set bit denoting a minus sign. The ranks, equations for these signs, ten zeros of (4) and the one-column comparison are recomputed. The proof of exhaustiveness uses equality of the two flag totals and inclusion of the exhibited flags among those counted.
+
+The second computation checks the three small Fourier bounds by rational arithmetic and verifies the displayed small-field masks. It tests the five-row change for every prime power $2<q\le16$, and the binary construction for $t=4$, $5\le D\le8$, $2^{D-1}<n\le 2^D+1$. For the latter it uses binary moduli with coefficient masks $37,67,131,283$ in increasing dimension, low bit first. In the basis $1,b,b^2,b^3$ represent vectors by four-bit masks. With $(a,b',c,e')=(5,2,4,8)$ the forms are
+\[
+ A=a\wedge c+b'\wedge e',\qquad
+ B=a\wedge e'+b'\wedge(c+e'),\qquad X=a\wedge b'.
+\]
+The program places a constant plane first by an affine relabelling, partitions the even size into even parts between 16 and 32 and checks the rank and sum of the actual site blocks. For odd lengths it uses the matching $(0,2),(1,3)$. These are finite checks of constructions proved for general parameters. In the redundancy table the bound 132 is an external input.
+
+The length-65 matrix is regenerated and compared byte for byte with the supplied data. Its $1{,}024$ check labels have weights $0,60,61,64$ with multiplicities $1,48,960,15$, respectively. All 975 nonidentity single-site syndromes are distinct and nonzero. Among unordered pairs of errors on different sites, the program counts those whose syndrome sum is a single error syndrome on a third site. Each resulting weight-three normalizer label occurs three times. This gives $148{,}320$ logical labels of weight three, counting Pauli labels before quotienting by the stabilizer. The length-66 distance-two example is checked separately.
+
+\subsection{Remaining questions}
+The uniform threshold concerns a fixed class of graph families. A particular pencil can tolerate more deletions. The gap between $s^D+A_s(D,t)$ and $A_s(t+D,t)$ presents a different problem. Improving a geometric packing alone need not produce a commuting set of checks. In particular, this work leaves binary redundancy eleven at lengths 130 through 132 undecided. The upper bounds concern the specified stabilizer classes and give no upper bound on unrestricted quantum codes.
+
+\subsection*{Data availability}
+The \href{https://github.com/Brsanch/partial-spread-stabilizers/releases/tag/v1.0.1}{GitHub release~v1.0.1} is archived at \href{https://doi.org/10.5281/zenodo.25243542}{\nolinkurl{10.5281/zenodo.25243542}}.
+The accompanying source distribution includes the manuscript, the complete finite verification programs, all signed witnesses, the length-65 matrix and checksums. The command \texttt{python3 verify.py} runs the calculations offline.
+
+\subsection*{Use of computational tools}
+AI assistance was used in developing arguments, drafting text, comparing literature and writing and checking code. The reproducible calculations use the deterministic programs described above.
+
+\clearpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\bibitem{ALM}
+N. Alon, N. Linial and R. Meshulam,
+Additive bases of vector spaces over prime fields,
+\emph{J. Combin. Theory Ser. A} 57 (1991), no.~2, 203--210.
+\doi{10.1016/0097-3165(91)90045-i}.
+
+\bibitem{BMS}
+S. Ball, E. Moreno and R. Simoens,
+Stabilizer codes over fields of even order,
+\emph{IEEE Trans. Inform. Theory} 71 (2025), no.~5, 3707--3718.
+\doi{10.1109/tit.2024.3454480}. \ax{2401.06618v2}.
+
+\bibitem{Beu}
+A. Beutelspacher,
+Partial spreads in finite projective spaces and partial designs,
+\emph{Math. Z.} 145 (1975), no.~3, 211--229.
+\doi{10.1007/bf01215286}.
+
+\bibitem{BE}
+J. Bierbrauer and Y. Edel, Quantum twisted codes,
+\emph{J. Combin. Des.} 8 (2000), no.~3, 174--188.
+\href{https://doi.org/10.1002/(sici)1520-6610(2000)8:3\%3C174::aid-jcd3\%3E3.0.co;2-t}{\nolinkurl{10.1002/(sici)1520-6610(2000)8:3<174::aid-jcd3>3.0.co;2-t}}.
+\href{https://www.yvesedel.de/Papers/QTBCH.pdf}{Author version}.
+
+\bibitem{BCIM}
+A. E. Brouwer, S. M. Cioab\u a, F. Ihringer and M. McGinnis,
+The smallest eigenvalues of Hamming graphs, Johnson graphs and other distance-regular graphs with classical parameters,
+\emph{J. Combin. Theory Ser. B} 133 (2018), 88--121.
+\doi{10.1016/j.jctb.2018.04.005}. \ax{1709.09011v2}.
+
+\bibitem{CL}
+G. Chen and R. Li,
+Ternary self-orthogonal codes of dual distance three and ternary quantum codes of distance three,
+\emph{Des. Codes Cryptogr.} 69 (2013), no.~1, 53--63.
+\doi{10.1007/s10623-012-9620-7}.
+
+\bibitem{DG}
+P. Delsarte and J. M. Goethals, Alternating bilinear forms over GF($q$),
+\emph{J. Combin. Theory Ser. A} 19 (1975), no.~1, 26--50.
+\doi{10.1016/0097-3165(75)90090-4}.
+
+\bibitem{dSP}
+C. de Seguins Pazzis, Large spaces of symmetric or alternating matrices with bounded rank,
+\emph{Linear Algebra Appl.} 508 (2016), 146--189.
+\doi{10.1016/j.laa.2016.07.005}. \ax{1603.08560v2}.
+
+\bibitem{ES}
+T. Etzion and N. Silberstein, Codes and designs related to lifted MRD codes,
+\emph{IEEE Trans. Inform. Theory} 59 (2013), no.~2, 1004--1017.
+\doi{10.1109/tit.2012.2220119}. \ax{1102.2593v5}.
+
+\bibitem{E}
+M. F. Ezerman, M. Grassl, S. Ling, F. \"{O}zbudak and B. \"{O}zkaya,
+Characterization of nearly self-orthogonal quasi-twisted codes and related quantum codes,
+\emph{IEEE Trans. Inform. Theory} 71 (2025), no.~1, 499--517.
+\doi{10.1109/tit.2024.3503420}. \ax{2405.15057v2}.
+
+\bibitem{GG}
+D. Goldstein and R. M. Guralnick, Alternating forms and self-adjoint operators,
+\emph{J. Algebra} 308 (2007), no.~1, 330--349.
+\doi{10.1016/j.jalgebra.2006.06.009}.
+
+\bibitem{G28}
+M. Grassl, \emph{Bounds on $[[28,23]]_3$},
+Code Tables, \href{https://www.codetables.de/QECC/QECC.php?k=23\&n=28\&q=9}{construction and generator matrix}, accessed 14 December 2026.
+
+\bibitem{GR}
+M. Grassl, \emph{Quantum MDS codes of distance three},
+\href{https://www.markus-grassl.de/paper/ALCOMA10_Grassl.pdf}{ALCOMA 2010}, Thurnau, 17 April 2010, slide 22.
+
+\newpage
+\bibitem{HKK}
+T. Honold, M. Kiermaier and S. Kurz, Partial spreads and vector space partitions,
+in \emph{Network Coding and Subspace Designs}, Springer, 2018, 131--170.
+\doi{10.1007/978-3-319-70293-3_7}. \ax{1611.06328v2}.
+
+\bibitem{KK}
+A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli,
+Nonbinary stabilizer codes over finite fields,
+\emph{IEEE Trans. Inform. Theory} 52 (2006), no.~11, 4892--4914.
+\doi{10.1109/tit.2006.883612}. \ax{quant-ph/0508070v2}.
+
+\bibitem{LZ}
+M. Lavrauw and C. Zanella, Subgeometries and linear sets on a projective line,
+\emph{Finite Fields Appl.} 34 (2015), 95--106.
+\doi{10.1016/j.ffa.2015.01.006}. \ax{1403.5754v2}.
+
+\bibitem{LX}
+R. Li and Z. Xu, Construction of $[[n,n-4,3]]_q$ quantum codes for odd prime power $q$,
+\emph{Phys. Rev. A} 82 (2010), no.~5, 052316.
+\doi{10.1103/physreva.82.052316}. \ax{0906.2509v1}.
+
+\bibitem{L}
+J. Liu, Ternary quantum codes of minimum distance three,
+\emph{Int. J. Quantum Inf.} 8 (2010), no.~7, 1179--1186.
+\doi{10.1142/s0219749910006137}.
+
+\bibitem{Lu}
+L. Lu, R. Xu, R. Yang and Q. Fu,
+Ancestor lifting of quasi-cyclic additive codes and certified quantum codes,
+preprint (2026), \ax{2610.36700v1}.
+
+\bibitem{MK}
+M. Marcus and N. A. Khan, On a commutator result of Taussky and Zassenhaus,
+\emph{Pacific J. Math.} 10 (1960), no.~4, 1337--1346.
+\doi{10.2140/pjm.1960.10.1337}.
+
+\bibitem{McG}
+G. McGuire, Quantum MDS codes with $d>q+1$, preprint (2026),
+\ax{2612.17724v1}.
+
+\bibitem{NS}
+E. L. N\u{a}stase and P. A. Sissokho,
+The maximum size of a partial spread in a finite projective space,
+\emph{J. Combin. Theory Ser. A} 152 (2017), 353--362.
+\doi{10.1016/j.jcta.2017.06.012}. \ax{1605.04824v2}.
+
+\bibitem{RA}
+E. M. Rains, Nonbinary quantum codes,
+\emph{IEEE Trans. Inform. Theory} 45 (1999), no.~6, 1827--1832.
+\doi{10.1109/18.782103}. \ax{quant-ph/9703048v1}.
+
+\bibitem{SLNS}
+M. Shi, X. Li, A. Neri and P. Sol\'e, How many weights can a cyclic code have?
+\emph{IEEE Trans. Inform. Theory} 66 (2020), no.~3, 1449--1459.
+\doi{10.1109/tit.2019.2946660}. \ax{1807.08418v2}.
+
+\bibitem{SXS}
+M. Shi, Z. Xing and P. Sol\'e, Weight spectra of some families of GRM codes,
+preprint (2026), \ax{2609.13653v1}.
+
+\bibitem{ZWLY}
+D. Zheng, X. Wang, Y. Li and M. Yuan,
+Subfield codes of linear codes from perfect nonlinear functions and their duals,
+\emph{Commun. Math. Res.} 38 (2022), no.~2, 157--183.
+\doi{10.4208/cmr.2020-0520}. \ax{2012.06105v1}.
+\end{thebibliography}
+\end{document}

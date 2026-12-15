@@ -1,0 +1,19 @@
+# Alternating forms on prescribed partial spreads and the twelve-deletion threshold for distance-three stabilizers
+
+> Bryan Sanchez, preprint version 1.0.1. The subject is completion of prescribed lifted rank-metric codes to commuting distance-three stabilizer checks.
+
+## Results
+
+- In F_s, let t=2m, q=s^m>2, D>t. Take G_x(u)=(u,C_u x), x in F_s^D, with an F_s-linear pencil and every nonzero parameter invertible. Let L=sum_x exterior^2(image G_x). After any |Z|<=12 deletions every Y in L is sum_{x outside Z} (exterior^2 G_x) A_x with all A_x nonsingular alternating bivectors. The best uniform bound is 12.
+- At (s,t,D)=(3,2,3), every 15-subset of the columns (1,x,x^4) has at least five individual removals preserving all signed targets. Five is sharp. Thirteen deletions can miss zero. The exact section computation is part of the proof.
+- Every such pencil contains all vertical bivectors in L for t<D<2t or for odd D between 2t and 3t. These are exactly the universal dimensions. At the obstructed boundary D=2t, t>=4, freely chosen vertical forms fail precisely for one club and otherwise extension-field lines.
+- The ququart minimum binary redundancies at lengths 65 and 66 are 10 and 11. The latter gives K=2^121 at distance three. Lengths 130 to 132 at binary redundancy eleven are not decided. No upper bound on general nonadditive codes is asserted.
+
+## Reading and reproduction
+
+- [Article](paper.pdf) and [source](paper.tex) give the proofs and attribution.
+- Run python3 verify.py with Python 3.10+ in this directory. It verifies SHA256SUMS and runs sections.py and constructions.py. It needs no downloads.
+- [Matrix](ququart65.csv) uses site labels 0 through 64 followed by five X and five Z entries over GF(4), encoded 0,1,w,w+1 with w^2=w+1.
+- [Citation](CITATION.cff) and [terms](LICENSE).
+
+[Preprint](https://doi.org/10.5281/zenodo.25243542) · [Release v1.0.1](https://github.com/Brsanch/partial-spread-stabilizers/releases/tag/v1.0.1)
